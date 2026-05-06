@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mijozlar Bazasi</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --bg: #F5F4F1;
+  --surface: #FFFFFF;
+  --surface2: #EFEDE8;
+  --border: rgba(0,0,0,0.08);
+  --border2: rgba(0,0,0,0.13);
+  --text: #1A1918;
+  --text2: #6B6965;
+  --text3: #A09D99;
+  --accent: #185FA5;
+  --accent-bg: #E6F1FB;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.07), 0 4px 16px rgba(0,0,0,0.04);
+  --font: 'DM Sans', sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:14px;}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;}
+
+/* NAV */
+nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;gap:0;position:sticky;top:0;z-index:50;}
+.nav-brand{font-size:15px;font-weight:600;color:var(--text);padding:14px 0;margin-right:24px;}
+.nav-brand span{color:var(--accent);}
+.nav-tabs{display:flex;gap:2px;}
+.nav-tab{padding:14px 16px;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;border:none;background:none;font-family:var(--font);border-bottom:2px solid transparent;transition:color .15s,border-color .15s;}
+.nav-tab:hover{color:var(--text);}
+.nav-tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.count-pill{background:var(--accent-bg);color:var(--accent);font-size:12px;font-weight:500;padding:3px 10px;border-radius:99px;}
+
+/* PAGES */
+.page{display:none;padding:24px;max-width:1100px;margin:0 auto;}
+.page.active{display:block;}
+
+/* CARDS */
+.card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:20px;}
+.card-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:14px;letter-spacing:0.02em;text-transform:uppercase;}
+
+/* STATS ROW */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;}
+.stat-label{font-size:11px;color:var(--text3);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.05em;}
+.stat-val{font-size:26px;font-weight:600;color:var(--text);}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group.full{grid-column:1/-1;}
+label{font-size:12px;color:var(--text2);font-weight:500;}
+input,textarea{font-size:13px;padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:var(--bg);color:var(--text);width:100%;font-family:var(--font);outline:none;transition:border-color .15s;}
+input:focus,textarea:focus{border-color:var(--accent);background:#fff;}
+textarea{resize:vertical;min-height:60px;}
+
+/* STATUS BUTTONS */
+.status-wrap{grid-column:1/-1;}
+.status-label-txt{font-size:12px;color:var(--text2);font-weight:500;margin-bottom:8px;}
+.status-btns{display:flex;flex-wrap:wrap;gap:6px;}
+.sbtn{font-size:12px;padding:5px 13px;border-radius:99px;cursor:pointer;border:1.5px solid transparent;font-family:var(--font);font-weight:500;background:transparent;transition:all .12s;}
+.sbtn[data-key="mijoz"]        {border-color:#185FA5;color:#185FA5;}
+.sbtn[data-key="kotarmadi"]    {border-color:#B85C00;color:#B85C00;}
+.sbtn[data-key="aloqa"]        {border-color:#0F6E56;color:#0F6E56;}
+.sbtn[data-key="qayta_aloqa"]  {border-color:#533AB7;color:#533AB7;}
+.sbtn[data-key="malumot"]      {border-color:#639922;color:#639922;}
+.sbtn[data-key="diagnostika"]  {border-color:#993556;color:#993556;}
+.sbtn[data-key="dojim"]        {border-color:#5F5E5A;color:#5F5E5A;}
+.sbtn[data-key="qisman"]       {border-color:#993C1D;color:#993C1D;}
+.sbtn.active[data-key="mijoz"]        {background:#185FA5;color:#fff;}
+.sbtn.active[data-key="kotarmadi"]    {background:#B85C00;color:#fff;}
+.sbtn.active[data-key="aloqa"]        {background:#0F6E56;color:#fff;}
+.sbtn.active[data-key="qayta_aloqa"]  {background:#533AB7;color:#fff;}
+.sbtn.active[data-key="malumot"]      {background:#639922;color:#fff;}
+.sbtn.active[data-key="diagnostika"]  {background:#993556;color:#fff;}
+.sbtn.active[data-key="dojim"]        {background:#5F5E5A;color:#fff;}
+.sbtn.active[data-key="qisman"]       {background:#993C1D;color:#fff;}
+
+/* BUTTONS */
+.btn-row{display:flex;gap:8px;margin-top:14px;}
+.btn{font-size:13px;padding:8px 18px;border-radius:var(--radius-sm);cursor:pointer;font-family:var(--font);font-weight:500;border:1px solid var(--border2);background:var(--surface);color:var(--text);transition:background .12s;}
+.btn:hover{background:var(--surface2);}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+.btn.primary:hover{background:#1251889a;}
+.btn.danger{color:#A32D2D;border-color:#F09595;}
+
+/* SEARCH + FILTER */
+.toolbar{display:flex;gap:10px;margin-bottom:12px;align-items:center;}
+.toolbar input{flex:1;}
+.filter-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
+.ftag{font-size:11px;padding:4px 11px;border-radius:99px;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--text2);font-family:var(--font);font-weight:500;}
+.ftag.active{color:#fff;border-color:transparent;}
+.ftag[data-f="all"].active{background:#333;border-color:#333;}
+.ftag[data-f="mijoz"].active       {background:#185FA5;}
+.ftag[data-f="kotarmadi"].active   {background:#B85C00;}
+.ftag[data-f="aloqa"].active       {background:#0F6E56;}
+.ftag[data-f="qayta_aloqa"].active {background:#533AB7;}
+.ftag[data-f="malumot"].active     {background:#639922;}
+.ftag[data-f="diagnostika"].active {background:#993556;}
+.ftag[data-f="dojim"].active       {background:#5F5E5A;}
+.ftag[data-f="qisman"].active      {background:#993C1D;}
+
+/* TABLE */
+.tbl-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed;}
+th{background:var(--surface2);color:var(--text2);font-weight:600;padding:10px 12px;text-align:left;font-size:11px;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:0.05em;}
+td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#FAF9F7;}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--accent-bg);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;margin-right:6px;vertical-align:middle;}
+.pill{display:inline-block;font-size:10px;padding:2px 8px;border-radius:99px;font-weight:600;margin:1px;}
+.pill-mijoz        {background:#E6F1FB;color:#0C447C;}
+.pill-kotarmadi    {background:#FAEEDA;color:#854F0B;}
+.pill-aloqa        {background:#E1F5EE;color:#085041;}
+.pill-qayta_aloqa  {background:#EEEDFE;color:#3C3489;}
+.pill-malumot      {background:#EAF3DE;color:#27500A;}
+.pill-diagnostika  {background:#FBEAF0;color:#72243E;}
+.pill-dojim        {background:#F1EFE8;color:#444441;}
+.pill-qisman       {background:#FAECE7;color:#712B13;}
+.act-btn{font-size:11px;padding:3px 9px;border-radius:6px;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--text2);margin-right:4px;font-family:var(--font);}
+.act-btn:hover{background:var(--surface2);}
+.act-btn.del{color:#A32D2D;border-color:#F09595;}
+.empty-row td{text-align:center;color:var(--text3);padding:2.5rem;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:200;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:24px;width:520px;max-width:96vw;max-height:92vh;overflow-y:auto;box-shadow:var(--shadow);}
+.modal-title{font-size:15px;font-weight:600;margin-bottom:16px;}
+
+/* ANALIZ PAGE */
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.charts-grid.single{grid-template-columns:1fr;}
+.funnel-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.funnel-lbl{font-size:12px;color:var(--text2);width:140px;flex-shrink:0;text-align:right;}
+.funnel-bg{flex:1;background:var(--surface2);border-radius:4px;height:22px;overflow:hidden;}
+.funnel-fill{height:100%;border-radius:4px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;}
+.funnel-fill span{font-size:11px;font-weight:600;color:#fff;}
+.trend-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);}
+.trend-row:last-child{border-bottom:none;}
+.trend-name{font-size:12px;flex:1;}
+.trend-bar-bg{width:110px;background:var(--surface2);border-radius:3px;height:7px;}
+.trend-bar-fill{height:7px;border-radius:3px;}
+.trend-num{font-size:12px;color:var(--text2);width:24px;text-align:right;}
+.legend-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2);}
+.legend-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+
+/* RESPONSIVE */
+@media(max-width:680px){
+  .stats-row{grid-template-columns:1fr 1fr;}
+  .form-grid{grid-template-columns:1fr;}
+  .form-group.full{grid-column:1;}
+  .status-wrap{grid-column:1;}
+  .charts-grid{grid-template-columns:1fr;}
+  table{font-size:12px;}
+  th,td{padding:7px 8px;}
+  .page{padding:14px;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">Mijozlar <span>CRM</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('mijozlar')">Mijozlar bazasi</button>
+    <button class="nav-tab" onclick="showPage('analiz')">Analiz</button>
+  </div>
+  <div class="nav-right">
+    <span class="count-pill" id="nav-count">0 mijoz</span>
+  </div>
+</nav>
+
+<!-- ============ MIJOZLAR PAGE ============ -->
+<div class="page active" id="page-mijozlar">
+
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-label">Jami</div><div class="stat-val" id="s-total">0</div></div>
+    <div class="stat-card"><div class="stat-label">Bu oy</div><div class="stat-val" id="s-month">0</div></div>
+    <div class="stat-card"><div class="stat-label">Bugun</div><div class="stat-val" id="s-today">0</div></div>
+    <div class="stat-card"><div class="stat-label">Holat belgilangan</div><div class="stat-val" id="s-tagged">0</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:18px;">
+    <div class="card-title">Yangi mijoz qo'shish</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Ism</label><input id="f-ism" placeholder="Ism"></div>
+      <div class="form-group"><label>Familiya</label><input id="f-familiya" placeholder="Familiya"></div>
+      <div class="form-group"><label>Telefon</label><input id="f-tel" placeholder="+998 XX XXX XX XX"></div>
+      <div class="form-group"><label>Sana va vaqt</label><input id="f-sana" type="datetime-local"></div>
+      <div class="form-group full"><label>Qo'shimcha ma'lumot</label><input id="f-extra" placeholder="Manzil, email yoki boshqa..."></div>
+      <div class="form-group full"><label>Izoh / Eslatma</label><textarea id="f-izoh" placeholder="Mijoz haqida izoh..."></textarea></div>
+      <div class="status-wrap">
+        <div class="status-label-txt">Holat belgilash</div>
+        <div class="status-btns" id="form-sbns">
+          <button class="sbtn" data-key="mijoz" onclick="toggleS(this,'form')">Mijoz</button>
+          <button class="sbtn" data-key="kotarmadi" onclick="toggleS(this,'form')">Ko'tarmadi</button>
+          <button class="sbtn" data-key="aloqa" onclick="toggleS(this,'form')">Aloqaga chiqildi</button>
+          <button class="sbtn" data-key="qayta_aloqa" onclick="toggleS(this,'form')">Qayta aloqa</button>
+          <button class="sbtn" data-key="malumot" onclick="toggleS(this,'form')">Ma'lumot berildi</button>
+          <button class="sbtn" data-key="diagnostika" onclick="toggleS(this,'form')">Diagnostikaga keldi</button>
+          <button class="sbtn" data-key="dojim" onclick="toggleS(this,'form')">Dojim</button>
+          <button class="sbtn" data-key="qisman" onclick="toggleS(this,'form')">Qisman to'lov qildi</button>
+        </div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn primary" onclick="addMijoz()">+ Qo'shish</button>
+      <button class="btn" onclick="clearForm()">Tozalash</button>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <input id="search" placeholder="Ism, familiya yoki telefon bo'yicha qidirish..." oninput="renderTable()">
+    <button class="btn" onclick="exportCSV()">CSV yuklash</button>
+  </div>
+
+  <div class="filter-bar">
+    <button class="ftag active" data-f="all" onclick="setFilter('all')">Barchasi</button>
+    <button class="ftag" data-f="mijoz" onclick="setFilter('mijoz')">Mijoz</button>
+    <button class="ftag" data-f="kotarmadi" onclick="setFilter('kotarmadi')">Ko'tarmadi</button>
+    <button class="ftag" data-f="aloqa" onclick="setFilter('aloqa')">Aloqaga chiqildi</button>
+    <button class="ftag" data-f="qayta_aloqa" onclick="setFilter('qayta_aloqa')">Qayta aloqa</button>
+    <button class="ftag" data-f="malumot" onclick="setFilter('malumot')">Ma'lumot berildi</button>
+    <button class="ftag" data-f="diagnostika" onclick="setFilter('diagnostika')">Diagnostikaga keldi</button>
+    <button class="ftag" data-f="dojim" onclick="setFilter('dojim')">Dojim</button>
+    <button class="ftag" data-f="qisman" onclick="setFilter('qisman')">Qisman to'lov</button>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:140px">Mijoz</th>
+          <th style="width:120px">Telefon</th>
+          <th style="width:130px">Sana/Vaqt</th>
+          <th style="width:110px">Qo'shimcha</th>
+          <th style="width:100px">Izoh</th>
+          <th style="width:160px">Holat</th>
+          <th style="width:95px">Amal</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============ ANALIZ PAGE ============ -->
+<div class="page" id="page-analiz">
+
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-label">Jami mijozlar</div><div class="stat-val" id="as-total">0</div></div>
+    <div class="stat-card"><div class="stat-label">Holat belgilangan</div><div class="stat-val" id="as-tagged">0</div></div>
+    <div class="stat-card"><div class="stat-label">Diagnostikaga keldi</div><div class="stat-val" id="as-diag">0</div></div>
+    <div class="stat-card"><div class="stat-label">Qisman to'lov qildi</div><div class="stat-val" id="as-pay">0</div></div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="card">
+      <div class="card-title">Holat bo'yicha taqsimot</div>
+      <div class="legend-row" id="donut-legend"></div>
+      <div style="position:relative;width:100%;height:210px;">
+        <canvas id="donutChart" role="img" aria-label="Donut chart - holat bo'yicha taqsimot"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Funnel — mijoz sayohati</div>
+      <div id="funnel-wrap" style="padding-top:4px;"></div>
+    </div>
+  </div>
+
+  <div class="charts-grid single">
+    <div class="card">
+      <div class="card-title">Har bir holat bo'yicha mijozlar soni</div>
+      <div style="position:relative;width:100%;height:220px;">
+        <canvas id="barChart" role="img" aria-label="Bar chart - holat bo'yicha mijozlar"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="card">
+      <div class="card-title">Oxirgi 7 kunda qo'shilganlar</div>
+      <div style="position:relative;width:100%;height:180px;">
+        <canvas id="lineChart" role="img" aria-label="Line chart - kunlik qo'shilish trendi"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Reyting — eng ko'p uchraydigan holatlar</div>
+      <div id="trend-list" style="padding-top:4px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <div class="modal-title">Mijozni tahrirlash</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Ism</label><input id="e-ism"></div>
+      <div class="form-group"><label>Familiya</label><input id="e-familiya"></div>
+      <div class="form-group"><label>Telefon</label><input id="e-tel"></div>
+      <div class="form-group"><label>Sana va vaqt</label><input id="e-sana" type="datetime-local"></div>
+      <div class="form-group full"><label>Qo'shimcha</label><input id="e-extra"></div>
+      <div class="form-group full"><label>Izoh</label><textarea id="e-izoh"></textarea></div>
+      <div class="status-wrap">
+        <div class="status-label-txt">Holat belgilash</div>
+        <div class="status-btns" id="edit-sbns">
+          <button class="sbtn" data-key="mijoz" onclick="toggleS(this,'edit')">Mijoz</button>
+          <button class="sbtn" data-key="kotarmadi" onclick="toggleS(this,'edit')">Ko'tarmadi</button>
+          <button class="sbtn" data-key="aloqa" onclick="toggleS(this,'edit')">Aloqaga chiqildi</button>
+          <button class="sbtn" data-key="qayta_aloqa" onclick="toggleS(this,'edit')">Qayta aloqa</button>
+          <button class="sbtn" data-key="malumot" onclick="toggleS(this,'edit')">Ma'lumot berildi</button>
+          <button class="sbtn" data-key="diagnostika" onclick="toggleS(this,'edit')">Diagnostikaga keldi</button>
+          <button class="sbtn" data-key="dojim" onclick="toggleS(this,'edit')">Dojim</button>
+          <button class="sbtn" data-key="qisman" onclick="toggleS(this,'edit')">Qisman to'lov qildi</button>
+        </div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn primary" onclick="saveEdit()">Saqlash</button>
+      <button class="btn" onclick="closeModal()">Bekor qilish</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SL = {
+  mijoz:'Mijoz', kotarmadi:"Ko'tarmadi", aloqa:'Aloqaga chiqildi',
+  qayta_aloqa:'Qayta aloqa', malumot:"Ma'lumot berildi",
+  diagnostika:'Diagnostikaga keldi', dojim:'Dojim', qisman:"Qisman to'lov qildi"
+};
+const SK = Object.keys(SL);
+const SC = ['#185FA5','#B85C00','#0F6E56','#533AB7','#639922','#993556','#5F5E5A','#993C1D'];
+const FO = ['mijoz','aloqa','qayta_aloqa','malumot','diagnostika','qisman','dojim','kotarmadi'];
+
+let data = [];
+let editIdx = -1;
+let fSt = [], eSt = [];
+let activeF = 'all';
+let dChart=null, bChart=null, lChart=null;
+
+function load(){ try{data=JSON.parse(localStorage.getItem('crm_v1')||'[]');}catch(e){data=[];} }
+function save(){ try{localStorage.setItem('crm_v1',JSON.stringify(data));}catch(e){} }
+function getNow(){ return new Date().toISOString().slice(0,16); }
+function fmtDT(dt){
+  if(!dt)return'-';
+  const d=new Date(dt);
+  if(isNaN(d))return dt;
+  return d.toLocaleDateString('uz-UZ',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+
+         d.toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'});
+}
+function inits(m){ return ((m.ism||'')[0]||'').toUpperCase()+((m.familiya||'')[0]||'').toUpperCase(); }
+
+function showPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  event.target.classList.add('active');
+  if(p==='analiz') renderAnaliz();
+}
+
+function toggleS(btn, ctx){
+  const k=btn.dataset.key;
+  const arr = ctx==='form'?fSt:eSt;
+  const i=arr.indexOf(k);
+  if(i>=0){arr.splice(i,1);btn.classList.remove('active');}
+  else{arr.push(k);btn.classList.add('active');}
+}
+function syncBtns(container,statuses){
+  container.querySelectorAll('.sbtn').forEach(b=>b.classList.toggle('active',statuses.includes(b.dataset.key)));
+}
+
+function addMijoz(){
+  const ism=document.getElementById('f-ism').value.trim();
+  const fam=document.getElementById('f-familiya').value.trim();
+  if(!ism&&!fam){alert('Ism yoki familiya kiriting!');return;}
+  data.unshift({
+    ism,familiya:fam,
+    tel:document.getElementById('f-tel').value.trim(),
+    sana:document.getElementById('f-sana').value||getNow(),
+    extra:document.getElementById('f-extra').value.trim(),
+    izoh:document.getElementById('f-izoh').value.trim(),
+    statuses:[...fSt],
+    added:new Date().toISOString()
+  });
+  save();clearForm();renderAll();
+}
+
+function clearForm(){
+  ['f-ism','f-familiya','f-tel','f-extra','f-izoh'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-sana').value=getNow();
+  fSt=[];syncBtns(document.getElementById('form-sbns'),[]);
+}
+
+function setFilter(f){
+  activeF=f;
+  document.querySelectorAll('.ftag').forEach(b=>b.classList.toggle('active',b.dataset.f===f));
+  renderTable();
+}
+
+function renderAll(){ renderStats(); renderTable(); }
+
+function renderStats(){
+  const today=new Date().toDateString();
+  const now=new Date();
+  const tm=now.getMonth()+'-'+now.getFullYear();
+  let todC=0,monC=0,tagC=0;
+  data.forEach(m=>{
+    const d=new Date(m.added||'');
+    if(d.toDateString()===today)todC++;
+    if((d.getMonth()+'-'+d.getFullYear())===tm)monC++;
+    if((m.statuses||[]).length>0)tagC++;
+  });
+  document.getElementById('s-total').textContent=data.length;
+  document.getElementById('s-month').textContent=monC;
+  document.getElementById('s-today').textContent=todC;
+  document.getElementById('s-tagged').textContent=tagC;
+  document.getElementById('nav-count').textContent=data.length+' mijoz';
+}
+
+function renderTable(){
+  const q=(document.getElementById('search').value||'').toLowerCase();
+  const filtered=data.map((m,i)=>({m,i})).filter(({m})=>{
+    if(q&&!(m.ism+' '+m.familiya+' '+m.tel).toLowerCase().includes(q))return false;
+    if(activeF!=='all'&&!(m.statuses||[]).includes(activeF))return false;
+    return true;
+  });
+  const tb=document.getElementById('tbody');
+  if(!filtered.length){
+    tb.innerHTML='<tr class="empty-row"><td colspan="7">Mijoz topilmadi</td></tr>';return;
+  }
+  tb.innerHTML=filtered.map(({m,i})=>{
+    const pills=(m.statuses||[]).map(s=>`<span class="pill pill-${s}">${SL[s]||s}</span>`).join('');
+    return `<tr>
+      <td><span class="avatar">${inits(m)}</span>${m.ism} ${m.familiya}</td>
+      <td>${m.tel||'-'}</td>
+      <td style="font-size:11px;">${fmtDT(m.sana)}</td>
+      <td title="${m.extra||''}">${(m.extra||'-').slice(0,14)}${(m.extra||'').length>14?'...':''}</td>
+      <td title="${m.izoh||''}">${(m.izoh||'-').slice(0,14)}${(m.izoh||'').length>14?'...':''}</td>
+      <td style="white-space:normal;">${pills||'<span style="color:#A09D99;font-size:11px;">—</span>'}</td>
+      <td><button class="act-btn" onclick="openEdit(${i})">Tahrir</button><button class="act-btn del" onclick="del(${i})">O'chir</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function del(i){if(confirm("O'chirilsinmi?")){data.splice(i,1);save();renderAll();}}
+
+function openEdit(i){
+  editIdx=i;const m=data[i];
+  document.getElementById('e-ism').value=m.ism||'';
+  document.getElementById('e-familiya').value=m.familiya||'';
+  document.getElementById('e-tel').value=m.tel||'';
+  document.getElementById('e-sana').value=m.sana||'';
+  document.getElementById('e-extra').value=m.extra||'';
+  document.getElementById('e-izoh').value=m.izoh||'';
+  eSt=[...(m.statuses||[])];
+  syncBtns(document.getElementById('edit-sbns'),eSt);
+  document.getElementById('edit-modal').classList.add('open');
+}
+function saveEdit(){
+  if(editIdx<0)return;
+  data[editIdx]={...data[editIdx],
+    ism:document.getElementById('e-ism').value.trim(),
+    familiya:document.getElementById('e-familiya').value.trim(),
+    tel:document.getElementById('e-tel').value.trim(),
+    sana:document.getElementById('e-sana').value,
+    extra:document.getElementById('e-extra').value.trim(),
+    izoh:document.getElementById('e-izoh').value.trim(),
+    statuses:[...eSt]
+  };
+  save();closeModal();renderAll();
+}
+function closeModal(){document.getElementById('edit-modal').classList.remove('open');editIdx=-1;}
+document.getElementById('edit-modal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+function exportCSV(){
+  const h=['Ism','Familiya','Telefon','Sana/Vaqt','Qoshimcha','Izoh','Holat'];
+  const rows=data.map(m=>[m.ism,m.familiya,m.tel,fmtDT(m.sana),m.extra,m.izoh,
+    (m.statuses||[]).map(s=>SL[s]||s).join('; ')
+  ].map(v=>`"${(v||'').replace(/"/g,'""')}"`));
+  const csv=[h,...rows].map(r=>r.join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
+  a.download='mijozlar.csv';a.click();
+}
+
+function countStatuses(){
+  const c={};SK.forEach(k=>c[k]=0);
+  data.forEach(m=>(m.statuses||[]).forEach(s=>{if(c[s]!==undefined)c[s]++;}));
+  return c;
+}
+
+function renderAnaliz(){
+  const c=countStatuses();
+  const tagged=data.filter(m=>(m.statuses||[]).length>0).length;
+  document.getElementById('as-total').textContent=data.length;
+  document.getElementById('as-tagged').textContent=tagged;
+  document.getElementById('as-diag').textContent=c['diagnostika'];
+  document.getElementById('as-pay').textContent=c['qisman'];
+
+  const labels=SK.map(k=>SL[k]);
+  const vals=SK.map(k=>c[k]);
+
+  document.getElementById('donut-legend').innerHTML=SK.map((k,i)=>
+    `<span class="legend-item"><span class="legend-dot" style="background:${SC[i]}"></span>${SL[k]} ${c[k]}</span>`
+  ).join('');
+
+  if(dChart)dChart.destroy();
+  dChart=new Chart(document.getElementById('donutChart'),{
+    type:'doughnut',
+    data:{labels,datasets:[{data:vals,backgroundColor:SC,borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'60%',
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${ctx.label}: ${ctx.raw}`}}}}
+  });
+
+  const fEl=document.getElementById('funnel-wrap');
+  const maxF=Math.max(...FO.map(k=>c[k]),1);
+  fEl.innerHTML=FO.map(k=>{
+    const pct=Math.round((c[k]/maxF)*100);
+    const col=SC[SK.indexOf(k)];
+    return `<div class="funnel-row">
+      <div class="funnel-lbl">${SL[k]}</div>
+      <div class="funnel-bg"><div class="funnel-fill" style="width:${pct}%;background:${col}"><span>${c[k]||''}</span></div></div>
+    </div>`;
+  }).join('');
+
+  if(bChart)bChart.destroy();
+  bChart=new Chart(document.getElementById('barChart'),{
+    type:'bar',
+    data:{labels,datasets:[{data:vals,backgroundColor:SC,borderRadius:4,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{ticks:{font:{size:11},autoSkip:false,maxRotation:30},grid:{display:false}},
+        y:{ticks:{font:{size:11},stepSize:1},grid:{color:'rgba(0,0,0,0.05)'},beginAtZero:true}
+      }}
+  });
+
+  const days=[],dlabels=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date();d.setDate(d.getDate()-i);
+    dlabels.push(d.toLocaleDateString('uz-UZ',{day:'2-digit',month:'2-digit'}));
+    days.push(data.filter(m=>new Date(m.added||'').toDateString()===d.toDateString()).length);
+  }
+  if(lChart)lChart.destroy();
+  lChart=new Chart(document.getElementById('lineChart'),{
+    type:'line',
+    data:{labels:dlabels,datasets:[{data:days,borderColor:'#185FA5',backgroundColor:'rgba(24,95,165,0.07)',
+      pointBackgroundColor:'#185FA5',tension:0.35,fill:true,pointRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{ticks:{font:{size:11}},grid:{display:false}},
+        y:{ticks:{font:{size:11},stepSize:1},grid:{color:'rgba(0,0,0,0.05)'},beginAtZero:true}
+      }}
+  });
+
+  const sorted=[...SK].sort((a,b)=>c[b]-c[a]);
+  const maxT=Math.max(c[sorted[0]],1);
+  document.getElementById('trend-list').innerHTML=sorted.map(k=>`
+    <div class="trend-row">
+      <span class="trend-name">${SL[k]}</span>
+      <div class="trend-bar-bg"><div class="trend-bar-fill" style="width:${Math.round((c[k]/maxT)*100)}%;background:${SC[SK.indexOf(k)]}"></div></div>
+      <span class="trend-num">${c[k]}</span>
+    </div>`).join('');
+}
+
+load();
+document.getElementById('f-sana').value=getNow();
+renderAll();
+</script>
+</body>
+</html>
